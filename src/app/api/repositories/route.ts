@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import type { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/db";
 import { parseRepositoryUrl } from "@/lib/repo";
+import { toFollowFields } from "@/lib/follow";
 
 function normalizeStringArray(value: unknown): string[] {
   return Array.isArray(value)
@@ -119,6 +120,7 @@ export function registerRepositoriesRoutes(fastify: FastifyInstance) {
           documentationLocations: repository.documentationLocations,
           ...pickPubliccodeDetails(repository),
           updatedAt: repository.updatedAt,
+          ...toFollowFields(repository),
           analysisCount: repository._count.analyses,
           latestAnalysis: repository.analyses[0]
             ? {
@@ -252,6 +254,7 @@ export function registerRepositoriesRoutes(fastify: FastifyInstance) {
         documentationLocations: repoRecord.documentationLocations,
         ...pickPubliccodeDetails(repoRecord),
         updatedAt: repoRecord.updatedAt,
+        ...toFollowFields(repoRecord),
         analysisCount: repoRecord._count.analyses,
         latestAnalysis: repoRecord.analyses[0]
           ? {

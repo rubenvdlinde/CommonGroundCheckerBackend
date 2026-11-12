@@ -49,12 +49,17 @@ model Repo {
   developmentStatus        String?
   maintenanceType          String?
   maintainers              String[] @default([])
+  followed                 Boolean   @default(false)
+  checkIntervalHours       Int?
+  lastCheckedAt            DateTime?
+  nextCheckAt              DateTime?
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
   analyses  RepoAnalysis[]
 
   @@index([owner])
   @@index([name])
+  @@index([nextCheckAt])
 }
 
 model ScoringConfig {
