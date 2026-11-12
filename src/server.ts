@@ -8,6 +8,7 @@ import { registerRepoHistoryRoute } from "./app/api/repo-history/route";
 import { registerRepositoriesExportRoute } from "./app/api/repositories/export/route";
 import { registerOpenApiRoute } from "./app/api/openapi/route";
 import { registerAdminScoringRoute } from "./app/api/admin/scoring/route";
+import { registerWebhookRoute } from "./app/api/webhook/route";
 
 /** Analysis results of large repositories exceed Fastify's 1 MiB default. */
 const BODY_LIMIT_BYTES = 10 * 1024 * 1024;
@@ -25,6 +26,7 @@ export function buildServer() {
   app.register(registerRepoHistoryRoute);
   app.register(registerOpenApiRoute);
   app.register(registerAdminScoringRoute);
+  app.register(registerWebhookRoute);
 
   app.setNotFoundHandler((request, reply) => {
     reply.status(404).send({ error: "Not found" });
