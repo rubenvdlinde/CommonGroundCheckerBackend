@@ -49,6 +49,7 @@ model Repo {
   developmentStatus        String?
   maintenanceType          String?
   maintainers              String[] @default([])
+  isRegister               Boolean   @default(false)
   followed                 Boolean   @default(false)
   checkIntervalHours       Int?
   lastCheckedAt            DateTime?

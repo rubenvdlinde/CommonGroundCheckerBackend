@@ -354,6 +354,9 @@ components:
           description: "Maintainers from publiccode.yml: the names in maintenance.contacts, else the organisation names (maintenance.contractors, organisation)"
           items:
             type: string
+        isRegister:
+          type: boolean
+          description: "Whether the repository is checked as a register; sent to the checker on scheduled rescans"
         updatedAt:
           type: string
           format: date-time
@@ -474,6 +477,9 @@ components:
           description: "Maintainers from publiccode.yml: the names in maintenance.contacts, else the organisation names (maintenance.contractors, organisation)"
           items:
             type: string
+        isRegister:
+          type: boolean
+          description: "Whether the repository is checked as a register; sent to the checker on scheduled rescans"
       required:
         - repoUrl
     CheckRequest:

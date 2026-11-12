@@ -119,6 +119,7 @@ export function registerRepositoriesRoutes(fastify: FastifyInstance) {
           apiSpecificationLocations: repository.apiSpecificationLocations,
           documentationLocations: repository.documentationLocations,
           ...pickPubliccodeDetails(repository),
+          isRegister: repository.isRegister,
           updatedAt: repository.updatedAt,
           ...toFollowFields(repository),
           analysisCount: repository._count.analyses,
@@ -165,6 +166,8 @@ export function registerRepositoriesRoutes(fastify: FastifyInstance) {
         versionEvidenceSource,
         versionEvidenceDetail,
       } = body;
+      const isRegister =
+        typeof body?.isRegister === "boolean" ? { isRegister: body.isRegister } : {};
 
       const details = publiccodeDetails(body);
 
@@ -200,6 +203,7 @@ export function registerRepositoriesRoutes(fastify: FastifyInstance) {
             body?.documentationLocations
           ),
           ...details,
+          ...isRegister,
         },
         create: {
           repoUrl,
@@ -232,6 +236,7 @@ export function registerRepositoriesRoutes(fastify: FastifyInstance) {
             body?.documentationLocations
           ),
           ...details,
+          ...isRegister,
         },
         include: {
           _count: { select: { analyses: true } },
@@ -253,6 +258,7 @@ export function registerRepositoriesRoutes(fastify: FastifyInstance) {
         apiSpecificationLocations: repoRecord.apiSpecificationLocations,
         documentationLocations: repoRecord.documentationLocations,
         ...pickPubliccodeDetails(repoRecord),
+        isRegister: repoRecord.isRegister,
         updatedAt: repoRecord.updatedAt,
         ...toFollowFields(repoRecord),
         analysisCount: repoRecord._count.analyses,
