@@ -87,6 +87,7 @@ interface LatestAnalysisRecord {
   aspectRatings: unknown;
   endorsement: unknown;
   issueCounts: unknown;
+  version: string | null;
 }
 
 function toLatestAnalysis(analysis: LatestAnalysisRecord) {
@@ -98,6 +99,7 @@ function toLatestAnalysis(analysis: LatestAnalysisRecord) {
     aspectRatings: analysis.aspectRatings ?? null,
     endorsement: analysis.endorsement ?? null,
     issueCounts: analysis.issueCounts ?? null,
+    version: analysis.version ?? null,
   };
 }
 
@@ -127,6 +129,7 @@ export function registerRepositoriesRoutes(fastify: FastifyInstance) {
               aspectRatings: true,
               endorsement: true,
               issueCounts: true,
+              version: true,
             },
           },
           _count: {
@@ -147,6 +150,7 @@ export function registerRepositoriesRoutes(fastify: FastifyInstance) {
           documentationLocations: repository.documentationLocations,
           ...pickPubliccodeDetails(repository),
           isRegister: repository.isRegister,
+          version: repository.version,
           updatedAt: repository.updatedAt,
           ...toFollowFields(repository),
           analysisCount: repository._count.analyses,
@@ -275,6 +279,7 @@ export function registerRepositoriesRoutes(fastify: FastifyInstance) {
               aspectRatings: true,
               endorsement: true,
               issueCounts: true,
+              version: true,
             },
           },
         },
@@ -291,6 +296,7 @@ export function registerRepositoriesRoutes(fastify: FastifyInstance) {
         documentationLocations: repoRecord.documentationLocations,
         ...pickPubliccodeDetails(repoRecord),
         isRegister: repoRecord.isRegister,
+        version: repoRecord.version,
         updatedAt: repoRecord.updatedAt,
         ...toFollowFields(repoRecord),
         analysisCount: repoRecord._count.analyses,
