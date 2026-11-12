@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { prisma } from "@/lib/db";
+import { computeNextCheckAt } from "@/lib/follow";
 
 const MIN_RATING = 0.5;
 const MAX_RATING = 5.5;
@@ -166,11 +167,12 @@ export function registerRepoAnalysesRoute(fastify: FastifyInstance) {
           });
         }
 
+        const checkedAtDate = new Date(checkedAt);
         const analysis = await prisma.repoAnalysis.create({
           data: {
             repoId,
             scoringConfigId,
-            checkedAt: new Date(checkedAt),
+            checkedAt: checkedAtDate,
             version,
             score,
             rating,
@@ -179,6 +181,18 @@ export function registerRepoAnalysesRoute(fastify: FastifyInstance) {
             ...(endorsement ? { endorsement } : {}),
             ...(issueCounts ? { issueCounts } : {}),
             results,
+          },
+        });
+
+        await prisma.repo.update({
+          where: { id: repoId },
+          data: {
+            lastCheckedAt: checkedAtDate,
+            nextCheckAt: computeNextCheckAt(
+              repository.followed,
+              repository.checkIntervalHours,
+              checkedAtDate
+            ),
           },
         });
 
