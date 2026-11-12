@@ -52,6 +52,12 @@ model Repo {
   checkIntervalHours       Int?
   lastCheckedAt            DateTime?
   nextCheckAt              DateTime?
+  displayName              String?
+  shortDescription         String?
+  logoUrl                  String?
+  developmentStatus        String?
+  maintenanceType          String?
+  maintainers              String[] @default([])
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
   analyses  RepoAnalysis[]

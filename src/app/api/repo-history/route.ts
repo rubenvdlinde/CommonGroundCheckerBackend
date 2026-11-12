@@ -21,6 +21,12 @@ type RepoHistoryRepository = {
   checkIntervalHours: number | null;
   lastCheckedAt: Date | null;
   nextCheckAt: Date | null;
+  displayName: string | null;
+  shortDescription: string | null;
+  logoUrl: string | null;
+  developmentStatus: string | null;
+  maintenanceType: string | null;
+  maintainers: string[];
   createdAt: string;
   updatedAt: string;
   analyses: Array<{
@@ -92,6 +98,12 @@ export function registerRepoHistoryRoute(fastify: FastifyInstance) {
               : "none",
           detail: repository.versionEvidenceDetail ?? "",
         },
+        displayName: repository.displayName,
+        shortDescription: repository.shortDescription,
+        logoUrl: repository.logoUrl,
+        developmentStatus: repository.developmentStatus,
+        maintenanceType: repository.maintenanceType,
+        maintainers: repository.maintainers ?? [],
       };
 
       return {
