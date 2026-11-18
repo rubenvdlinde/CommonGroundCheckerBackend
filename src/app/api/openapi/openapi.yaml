@@ -313,6 +313,11 @@ components:
         checkIntervalHours:
           type: integer
           description: "register only: 24 (daily), 168 (weekly, the default) or 720 (monthly)"
+        scanRef:
+          type:
+            - string
+            - null
+          description: "register only: the branch or tag scheduled scans use; empty for the released version, \"default-branch\", \"latest-release\", or a branch or tag name"
         options:
           type: object
           description: "register only: scan options stored with the repository and sent to the checker"
@@ -370,6 +375,11 @@ components:
             - integer
             - null
           description: "24 (daily), 168 (weekly) or 720 (monthly). Defaults to the stored interval, or 168 when following for the first time"
+        scanRef:
+          type:
+            - string
+            - null
+          description: "The branch or tag scheduled scans use: null for the released version (the tag of the publiccode.yml softwareVersion, else the latest release), \"default-branch\", \"latest-release\", or a branch or tag name"
       required:
         - followed
     FollowSettings:
@@ -385,6 +395,11 @@ components:
             - integer
             - null
           description: "Hours between scheduled checks: 24 (daily), 168 (weekly) or 720 (monthly)"
+        scanRef:
+          type:
+            - string
+            - null
+          description: "The branch or tag scheduled scans use: null for the released version (the tag of the publiccode.yml softwareVersion, else the latest release), \"default-branch\", \"latest-release\", or a branch or tag name"
         lastCheckedAt:
           type:
             - string
@@ -401,6 +416,7 @@ components:
         - id
         - followed
         - checkIntervalHours
+        - scanRef
         - lastCheckedAt
         - nextCheckAt
     ErrorResponse:
@@ -486,6 +502,11 @@ components:
             - integer
             - null
           description: "Hours between scheduled checks: 24 (daily), 168 (weekly) or 720 (monthly)"
+        scanRef:
+          type:
+            - string
+            - null
+          description: "The branch or tag scheduled scans use: null for the released version (the tag of the publiccode.yml softwareVersion, else the latest release), \"default-branch\", \"latest-release\", or a branch or tag name"
         lastCheckedAt:
           type:
             - string
@@ -544,6 +565,7 @@ components:
         - updatedAt
         - followed
         - checkIntervalHours
+        - scanRef
         - lastCheckedAt
         - nextCheckAt
         - analysisCount
@@ -639,6 +661,9 @@ components:
             type: string
         isRegister:
           type: boolean
+        ref:
+          type: string
+          description: "The branch or tag to scan; empty for the released version, \"default-branch\" for the default branch, \"latest-release\" for the newest stable release"
       required:
         - repoUrl
     Rating:
@@ -722,6 +747,21 @@ components:
           type:
             - string
             - null
+        scannedRef:
+          type:
+            - string
+            - null
+          description: "The branch or tag name that was scanned, for example development or v1.2.0"
+        scannedRefKind:
+          type:
+            - string
+            - null
+          description: "Why the scanned ref was chosen: declared-version (the tag of the publiccode.yml softwareVersion), release (the newest stable release), tag (the newest stable semver tag), branch (named in the request), default-branch (asked for), or default-branch-fallback (no release found)"
+        scannedCommit:
+          type:
+            - string
+            - null
+          description: "The commit SHA that was scanned"
         score:
           type: integer
         rating:
@@ -760,6 +800,21 @@ components:
           type:
             - string
             - null
+        scannedRef:
+          type:
+            - string
+            - null
+          description: "The branch or tag name that was scanned, for example development or v1.2.0"
+        scannedRefKind:
+          type:
+            - string
+            - null
+          description: "Why the scanned ref was chosen: declared-version (the tag of the publiccode.yml softwareVersion), release (the newest stable release), tag (the newest stable semver tag), branch (named in the request), default-branch (asked for), or default-branch-fallback (no release found)"
+        scannedCommit:
+          type:
+            - string
+            - null
+          description: "The commit SHA that was scanned"
         score:
           type: integer
         rating:
@@ -810,6 +865,11 @@ components:
                 - integer
                 - null
               description: "Hours between scheduled checks: 24 (daily), 168 (weekly) or 720 (monthly)"
+            scanRef:
+              type:
+                - string
+                - null
+              description: "The branch or tag scheduled scans use: null for the released version (the tag of the publiccode.yml softwareVersion, else the latest release), \"default-branch\", \"latest-release\", or a branch or tag name"
             lastCheckedAt:
               type:
                 - string
@@ -836,6 +896,7 @@ components:
             - metadata
             - followed
             - checkIntervalHours
+            - scanRef
             - lastCheckedAt
             - nextCheckAt
             - createdAt

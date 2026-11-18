@@ -82,6 +82,14 @@ function parseIssueCounts(value: unknown): { errors: number; warnings: number } 
   if (!isCount(errors) || !isCount(warnings)) return undefined;
   return { errors, warnings };
 }
+const SCANNED_REF_KINDS = [
+  "declared-version",
+  "release",
+  "tag",
+  "branch",
+  "default-branch",
+  "default-branch-fallback",
+];
 
 export function registerRepoAnalysesRoute(fastify: FastifyInstance) {
   fastify.post(
@@ -115,6 +123,14 @@ export function registerRepoAnalysesRoute(fastify: FastifyInstance) {
         const aspectRatings = parseAspectRatings(body?.aspectRatings);
         const endorsement = parseEndorsement(body?.endorsement);
         const issueCounts = parseIssueCounts(body?.issueCounts);
+        const scannedRef = typeof body?.scannedRef === "string" ? body.scannedRef : null;
+        const scannedRefKind =
+          typeof body?.scannedRefKind === "string" &&
+          SCANNED_REF_KINDS.includes(body.scannedRefKind)
+            ? body.scannedRefKind
+            : null;
+        const scannedCommit =
+          typeof body?.scannedCommit === "string" ? body.scannedCommit : null;
 
         if (!checkedAt || Number.isNaN(Date.parse(checkedAt))) {
           return reply
@@ -174,6 +190,9 @@ export function registerRepoAnalysesRoute(fastify: FastifyInstance) {
             scoringConfigId,
             checkedAt: checkedAtDate,
             version,
+            scannedRef,
+            scannedRefKind,
+            scannedCommit,
             score,
             rating,
             ...(categoryRatings ? { categoryRatings } : {}),

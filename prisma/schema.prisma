@@ -15,6 +15,9 @@ model RepoAnalysis {
   scoringConfig   ScoringConfig? @relation(fields: [scoringConfigId], references: [id], onDelete: SetNull)
   checkedAt DateTime
   version   String?
+  scannedRef     String?
+  scannedRefKind String?
+  scannedCommit  String?
   score     Int
   rating    Float?
   categoryRatings Json?
@@ -57,6 +60,7 @@ model Repo {
   isRegister               Boolean   @default(false)
   followed                 Boolean   @default(false)
   checkIntervalHours       Int?
+  scanRef                  String?
   lastCheckedAt            DateTime?
   nextCheckAt              DateTime?
   webhookTokenHash         String?
