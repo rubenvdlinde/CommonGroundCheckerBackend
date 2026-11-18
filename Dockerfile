@@ -24,4 +24,5 @@ COPY --from=builder /app/src ./src
 COPY --from=builder /app/prisma ./prisma
 
 EXPOSE 3000
-CMD ["npm", "run", "start"]
+# Applies pending migrations to the configured database before the server starts.
+CMD ["sh", "-c", "npx prisma migrate deploy && exec npm run start"]
