@@ -45,6 +45,7 @@ The API supports three types of resources:
 | `POST` | `/api/repositories` | Create or update repository metadata |
 | `POST` | `/api/repositories/{repoId}/analyses` | Persist a new analysis result for an existing repository |
 | `POST` | `/api/webhook` | Register a repository for scheduled rescans or trigger a rescan from CI |
+| `GET` | `/api/repositories/{repoId}/drops` | List the drops of a repository, with `?state=open` only the open ones |
 | `PUT` | `/api/repositories/{repoId}/follow` | Follow or unfollow a repository for scheduled rescans (admin token required) |
 | `GET` | `/api/repositories/{repoId}/usage` | Declared users and the SLAs of a repository |
 | `POST` | `/api/repositories/{repoId}/usage/slas` | Record an SLA (admin token required) |
@@ -86,10 +87,48 @@ Before a scan starts, the repository is claimed in the database by moving `nextC
 | `SCHEDULER_TICK_SECONDS` | `60` | How often due repositories are looked up |
 | `SCHEDULER_MAX_CONCURRENT` | `2` | Maximum number of scans running at once in this process |
 | `SCHEDULER_SCAN_TIMEOUT_SECONDS` | `900` | A scan that takes longer is aborted and retried at the next interval |
+| `SCHEDULER_NIGHTLY_HOUR` | none | A whole hour from `0` to `23`. When set, scheduled checks run at that hour in Europe/Amsterdam time once their interval is up: a daily repository every night, a weekly one on the night its week is up. A check that ran less than 6 hours before that hour is not repeated that night |
 
 The scheduler stops when the server closes (also on `SIGINT` and `SIGTERM`); scans still in flight are aborted and picked up again at their next interval.
 
 `POST /api/repositories` accepts an optional boolean `isRegister`, stored with the repository and passed on to scheduled rescans.
+
+### Drops and fix terms
+
+After an analysis is stored, it is compared with the previous analysis of the same repository, the same scanned ref kind (`scannedRefKind`) and the same checklist version (`checklistVersion`). A new checklist version, or an analysis without one, starts a new baseline: a change of the checker itself is never a drop. A drop is recorded when:
+
+- a criterion goes from `pass` to `fail` (informative criteria are left out)
+- the overall rating or a category rating loses a whole star
+- the verdict "suitable for Common Ground" (`endorsement.passed`) is lost
+
+Each drop gets a fix-by date: the moment it was detected (the analysis's `checkedAt`) plus the fix term in days. A drop is open until a later analysis of the same ref kind recovers it, also under a newer checklist version: the criterion passes, the rating has its stars back, or the verdict is suitable again. An open drop past its fix-by date is `overdue`. A subject with an open drop gets no second drop.
+
+The fix terms are part of the scoring configuration (`fixTerms` in `/api/admin/scoring`). The defaults are proposals, until a governance decision sets the real terms:
+
+| Drop | Proposed term |
+|---|---|
+| Open Source Health (known vulnerabilities in dependencies) or secret scanning | 14 days |
+| Any other mandatory criterion | 30 days |
+| A recommended criterion | 90 days |
+| The Maintainability rating loses a star | 90 days |
+| The overall rating or another category rating loses a star | 60 days |
+| The verdict "suitable for Common Ground" is lost | 30 days |
+
+The scoring configuration also holds `kpiTargets`: proposed target values for the CHAOSS project health metrics the checker shows. They are informative only: they never give stars and never count towards the verdict.
+
+`slaTerms` holds the proposed SLA response and fix terms for issues, in working days (Monday to Friday, Europe/Amsterdam). The checker measures them on the issues of a repository and shows them for information:
+
+| Category | Respond within | Fix within |
+|---|---|---|
+| Critical vulnerability | 1 | 7 |
+| High vulnerability | 2 | 30 |
+| Blocking bug | 2 | 10 |
+| Other bug | 5 | the next stable release (`"next-release"`) |
+| Question, documentation, feature request, unclassified | 10 | no fix term (development, outside maintenance) |
+
+The checker classifies issues by GitHub's default labels, so a repository needs no setup. A followed repository can add to that map with `slaLabels` on `/api/repositories/{repoId}/follow`: an object of label names (matched case-insensitively) to `blocking-bug`, `bug`, `question`, `documentation`, `feature-request`, `no-fix-term` (keeps the response term, like `wontfix`) or `ignore` (switches a default label off); `null` clears it. Scheduled scans pass it to the checker as `slaLabels`.
+
+When `NOTIFY_WEBHOOK_URL` is set, every new drop is posted to it as JSON: `{ "event": "maintenance.drop", "repository": { id, repoUrl, owner, name }, "drop": { ... } }`, with the drop as `/api/repositories/{repoId}/drops` returns it. A failing webhook is logged; it never fails storing the analysis. There is no email.
 
 ### Rescan webhook
 
@@ -174,6 +213,7 @@ The service uses PostgreSQL as its primary datastore. Prisma is used for type-sa
 - `Repo` � stores repository metadata, GitHub owner/name, repository URL, topics, license, and discovered locations, plus the details read from publiccode.yml: display name, short description, logo URL, development status, maintenance type and maintainers.
 - `RepoAnalysis` � stores analysis run results, score, checked timestamp, version information, and raw results payload.
 - `ScoringConfig` � stores a snapshot of scoring configuration used for a run, including criterion weights and thresholds.
+- `MaintenanceDrop` stores a criterion, rating or verdict that got worse between two analyses, with its fix-by date and when it was resolved.
 
 The Prisma schema is defined in `prisma/schema.prisma`. Generated Prisma client code is located in `src/generated/prisma`.
 

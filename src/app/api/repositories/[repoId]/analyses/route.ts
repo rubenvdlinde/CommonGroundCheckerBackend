@@ -2,6 +2,9 @@ import type { FastifyInstance } from "fastify";
 import { prisma } from "@/lib/db";
 import { computeNextCheckAt } from "@/lib/follow";
 import { declaredOrganisations } from "@/lib/usage";
+import { recordAnalysisDrops, toDropResponse } from "@/lib/drops";
+import { notifyDrops } from "@/lib/notify";
+import { getScoringConfig } from "@/lib/scoring";
 
 const MIN_RATING = 0.5;
 const MAX_RATING = 5.5;
@@ -237,6 +240,34 @@ export function registerRepoAnalysesRoute(fastify: FastifyInstance) {
             ),
           },
         });
+
+        try {
+          const { fixTerms } = await getScoringConfig();
+          const drops = await recordAnalysisDrops(
+            {
+              id: analysis.id,
+              repoId,
+              checkedAt: checkedAtDate,
+              scannedRefKind,
+              checklistVersion,
+              results,
+              rating,
+              categoryRatings,
+              endorsement,
+            },
+            fixTerms
+          );
+          await notifyDrops(
+            repository,
+            drops.map((drop) => toDropResponse(drop)),
+            { logger: request.log }
+          );
+        } catch (err: unknown) {
+          request.log.error(
+            { repoId, analysisId: analysis.id, error: err instanceof Error ? err.message : String(err) },
+            "Detecting drops failed; the analysis is stored"
+          );
+        }
 
         return reply.status(201).send(analysis);
       } catch (err: unknown) {
