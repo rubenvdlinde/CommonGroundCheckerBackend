@@ -90,6 +90,14 @@ const SCANNED_REF_KINDS = [
   "default-branch",
   "default-branch-fallback",
 ];
+/** A checklist version is a short label such as "2026.1". */
+const CHECKLIST_VERSION_PATTERN = /^[0-9A-Za-z][0-9A-Za-z.\-]{0,31}$/;
+
+/** The checklist version an analysis was measured against, or null; undefined when invalid. */
+function parseChecklistVersion(value: unknown): string | null | undefined {
+  if (value === undefined || value === null) return null;
+  return typeof value === "string" && CHECKLIST_VERSION_PATTERN.test(value) ? value : undefined;
+}
 
 export function registerRepoAnalysesRoute(fastify: FastifyInstance) {
   fastify.post(
@@ -131,6 +139,7 @@ export function registerRepoAnalysesRoute(fastify: FastifyInstance) {
             : null;
         const scannedCommit =
           typeof body?.scannedCommit === "string" ? body.scannedCommit : null;
+        const checklistVersion = parseChecklistVersion(body?.checklistVersion);
 
         if (!checkedAt || Number.isNaN(Date.parse(checkedAt))) {
           return reply
@@ -176,6 +185,12 @@ export function registerRepoAnalysesRoute(fastify: FastifyInstance) {
           });
         }
 
+        if (checklistVersion === undefined) {
+          return reply.status(400).send({
+            error: "Invalid checklistVersion field: expected a version such as 2026.1 or null.",
+          });
+        }
+
         if (issueCounts === undefined) {
           return reply.status(400).send({
             error:
@@ -199,6 +214,7 @@ export function registerRepoAnalysesRoute(fastify: FastifyInstance) {
             ...(aspectRatings ? { aspectRatings } : {}),
             ...(endorsement ? { endorsement } : {}),
             ...(issueCounts ? { issueCounts } : {}),
+            checklistVersion,
             results,
           },
         });

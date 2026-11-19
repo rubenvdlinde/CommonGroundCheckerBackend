@@ -110,6 +110,7 @@ export function registerRepositoriesExportRoute(fastify: FastifyInstance) {
             endorsement: true,
             issueCounts: true,
             version: true,
+            checklistVersion: true,
             results: true,
           },
         },
@@ -168,6 +169,7 @@ export function registerRepositoriesExportRoute(fastify: FastifyInstance) {
       "latestErrors",
       "latestWarnings",
       "latestVersion",
+      "latestChecklistVersion",
       "analysisCount",
       ...resultHeaders,
       "latestResultsJson",
@@ -189,6 +191,7 @@ export function registerRepositoriesExportRoute(fastify: FastifyInstance) {
         escapeCsvCell(issueCount(latestAnalysis.issueCounts, "errors")),
         escapeCsvCell(issueCount(latestAnalysis.issueCounts, "warnings")),
         escapeCsvCell(latestAnalysis.version ?? ""),
+        escapeCsvCell(latestAnalysis.checklistVersion ?? ""),
         escapeCsvCell(repository._count.analyses),
         ...sortedResultIds.flatMap((id) => {
           const result = resultMap.get(id);

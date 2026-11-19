@@ -75,6 +75,7 @@ type AnalysisResponse = {
   aspectRatings?: Record<string, { rating: number | null; found?: number; expected?: number }> | null;
   endorsement?: { passed: boolean; reasons: string[] } | null;
   issueCounts?: { errors: number; warnings: number } | null;
+  checklistVersion?: string | null;
   results: unknown[];
   createdAt: string;
 };
@@ -220,6 +221,7 @@ describe("API route tests", () => {
         endorsement: null,
         issueCounts: null,
         version: "v1.1.0",
+        checklistVersion: null,
       });
       const [upsertArgs] = mockedPrisma.repo.upsert.mock.calls[0] as [
         { include: { analyses: { select: Record<string, boolean> } } },
@@ -271,6 +273,7 @@ describe("API route tests", () => {
         endorsement: null,
         issueCounts: null,
         version: null,
+        checklistVersion: null,
       });
     });
 
@@ -635,6 +638,7 @@ describe("API route tests", () => {
           scannedCommit: null,
           score: 80,
           rating: null,
+          checklistVersion: null,
           results: [],
         },
       });
@@ -733,6 +737,7 @@ describe("API route tests", () => {
           categoryRatings,
           aspectRatings,
           endorsement,
+          checklistVersion: null,
           results: [],
         },
       });
@@ -910,6 +915,59 @@ describe("API route tests", () => {
     });
   });
 
+  describe("the checklist version of an analysis", () => {
+    it("stores the checklist version the analysis was measured against", async () => {
+      mockedPrisma.repo.findUnique.mockResolvedValue({ id: "repo-id" });
+      mockedPrisma.repoAnalysis.create.mockResolvedValue({ id: "analysis-id", checklistVersion: "2026.1" });
+
+      const response = await app.inject({
+        method: "POST",
+        url: "/api/repositories/repo-id/analyses",
+        payload: { checkedAt: "2026-05-06T00:00:00Z", score: 80, checklistVersion: "2026.1", results: [] },
+      });
+
+      expect(response.statusCode).toBe(201);
+      const [createArgs] = mockedPrisma.repoAnalysis.create.mock.calls[0] as [{ data: Record<string, unknown> }];
+      expect(createArgs.data.checklistVersion).toBe("2026.1");
+      expect((JSON.parse(response.payload) as AnalysisResponse).checklistVersion).toBe("2026.1");
+    });
+
+    it("stores null when an older client sends no checklist version", async () => {
+      mockedPrisma.repo.findUnique.mockResolvedValue({ id: "repo-id" });
+      mockedPrisma.repoAnalysis.create.mockResolvedValue({ id: "analysis-id" });
+
+      const response = await app.inject({
+        method: "POST",
+        url: "/api/repositories/repo-id/analyses",
+        payload: { checkedAt: "2026-05-06T00:00:00Z", score: 80, checklistVersion: null, results: [] },
+      });
+
+      expect(response.statusCode).toBe(201);
+      const [createArgs] = mockedPrisma.repoAnalysis.create.mock.calls[0] as [{ data: Record<string, unknown> }];
+      expect(createArgs.data.checklistVersion).toBeNull();
+    });
+
+    it.each([
+      ["a number", 2026.1],
+      ["an empty string", ""],
+      ["text with spaces", "version 1"],
+      ["longer than 32 characters", "2026.".padEnd(33, "1")],
+    ])("returns 400 when checklistVersion is %s", async (_label, checklistVersion) => {
+      mockedPrisma.repo.findUnique.mockResolvedValue({ id: "repo-id" });
+
+      const response = await app.inject({
+        method: "POST",
+        url: "/api/repositories/repo-id/analyses",
+        payload: { checkedAt: "2026-05-06T00:00:00Z", score: 80, checklistVersion, results: [] },
+      });
+
+      expect(response.statusCode).toBe(400);
+      const body = JSON.parse(response.payload) as ErrorResponse;
+      expect(body.error).toContain("Invalid checklistVersion field");
+      expect(mockedPrisma.repoAnalysis.create).not.toHaveBeenCalled();
+    });
+  });
+
   describe("ratings in the read routes", () => {
     const analysis = {
       checkedAt: new Date("2026-05-06T00:00:00Z"),
@@ -919,6 +977,7 @@ describe("API route tests", () => {
       aspectRatings: { licensing: { rating: 4.2 }, containerisation: { rating: 3, found: 2, expected: 3 } },
       endorsement: { passed: true, reasons: [] },
       issueCounts: { errors: 0, warnings: 3 },
+      checklistVersion: "2026.1",
     };
 
     it("returns the latest analysis rating in the repository list", async () => {
@@ -951,6 +1010,7 @@ describe("API route tests", () => {
         endorsement: { passed: true, reasons: [] },
         issueCounts: { errors: 0, warnings: 3 },
         version: null,
+        checklistVersion: "2026.1",
       });
       const findManyArgs = mockedPrisma.repo.findMany.mock.calls[0][0] as {
         include: { analyses: { select: Record<string, boolean> } };
@@ -961,6 +1021,7 @@ describe("API route tests", () => {
         aspectRatings: true,
         endorsement: true,
         issueCounts: true,
+        checklistVersion: true,
       });
     });
 
@@ -997,6 +1058,7 @@ describe("API route tests", () => {
       expect(body.analyses[0].aspectRatings).toEqual(analysis.aspectRatings);
       expect(body.analyses[0].endorsement).toEqual({ passed: true, reasons: [] });
       expect(body.analyses[0].issueCounts).toEqual({ errors: 0, warnings: 3 });
+      expect(body.analyses[0].checklistVersion).toBe("2026.1");
     });
 
     it("exports the latest rating and the rating per category as CSV columns", async () => {
@@ -1022,6 +1084,7 @@ describe("API route tests", () => {
               aspectRatings: null,
               endorsement: null,
               issueCounts: null,
+              checklistVersion: null,
               version: null,
               results: [],
             },
@@ -1034,13 +1097,13 @@ describe("API route tests", () => {
       expect(response.statusCode).toBe(200);
       const [header, firstRow, secondRow] = response.payload.split("\r\n");
       expect(header).toBe(
-        "owner,name,repoUrl,latestCheckedAt,latestScore,latestRating,rating_Governance,rating_Security,aspect_containerisation,aspect_licensing,latestPassed,latestErrors,latestWarnings,latestVersion,analysisCount,latestResultsJson"
+        "owner,name,repoUrl,latestCheckedAt,latestScore,latestRating,rating_Governance,rating_Security,aspect_containerisation,aspect_licensing,latestPassed,latestErrors,latestWarnings,latestVersion,latestChecklistVersion,analysisCount,latestResultsJson"
       );
       expect(firstRow).toBe(
-        "example,repo,https://github.com/example/repo,2026-05-06T00:00:00.000Z,70,3.4,4.2,,3,4.2,true,0,3,1.0.0,2,[]"
+        "example,repo,https://github.com/example/repo,2026-05-06T00:00:00.000Z,70,3.4,4.2,,3,4.2,true,0,3,1.0.0,2026.1,2,[]"
       );
       expect(secondRow).toBe(
-        "example,older,https://github.com/example/older,2026-05-01T00:00:00.000Z,50,,,,,,,,,,1,[]"
+        "example,older,https://github.com/example/older,2026-05-01T00:00:00.000Z,50,,,,,,,,,,,1,[]"
       );
     });
   });

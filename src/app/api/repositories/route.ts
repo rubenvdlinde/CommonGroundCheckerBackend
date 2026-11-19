@@ -88,6 +88,7 @@ interface LatestAnalysisRecord {
   endorsement: unknown;
   issueCounts: unknown;
   version: string | null;
+  checklistVersion: string | null;
 }
 
 function toLatestAnalysis(analysis: LatestAnalysisRecord) {
@@ -100,6 +101,7 @@ function toLatestAnalysis(analysis: LatestAnalysisRecord) {
     endorsement: analysis.endorsement ?? null,
     issueCounts: analysis.issueCounts ?? null,
     version: analysis.version ?? null,
+    checklistVersion: analysis.checklistVersion ?? null,
   };
 }
 
@@ -130,6 +132,7 @@ export function registerRepositoriesRoutes(fastify: FastifyInstance) {
               endorsement: true,
               issueCounts: true,
               version: true,
+              checklistVersion: true,
             },
           },
           _count: {
@@ -280,6 +283,7 @@ export function registerRepositoriesRoutes(fastify: FastifyInstance) {
               endorsement: true,
               issueCounts: true,
               version: true,
+              checklistVersion: true,
             },
           },
         },

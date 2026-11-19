@@ -37,6 +37,7 @@ type RepoHistoryRepository = {
     aspectRatings: Record<string, { rating: number | null; found?: number; expected?: number }> | null;
     endorsement: { passed: boolean; reasons: string[] } | null;
     issueCounts: { errors: number; warnings: number } | null;
+    checklistVersion: string | null;
   }>;
 };
 

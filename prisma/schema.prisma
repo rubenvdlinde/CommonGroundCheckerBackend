@@ -24,6 +24,7 @@ model RepoAnalysis {
   aspectRatings   Json?
   endorsement     Json?
   issueCounts     Json?
+  checklistVersion String?
   results   Json
   createdAt DateTime @default(now())
 
