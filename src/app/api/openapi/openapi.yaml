@@ -162,6 +162,120 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /api/repositories/{repoId}/usage:
+    get:
+      summary: "Declared users and the SLAs of a repository"
+      description: "Declared users are the organisations under usedBy in publiccode.yml of the latest analysis."
+      parameters:
+        - name: repoId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Usage status"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsageStatus"
+        "404":
+          description: "Repository not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/repositories/{repoId}/usage/slas:
+    post:
+      summary: "Record an SLA for a repository"
+      description: "Admin only. Requires `Authorization: Bearer <ADMIN_TOKEN>`. Disabled with 503 when the backend has no ADMIN_TOKEN configured."
+      security:
+        - adminToken: []
+      parameters:
+        - name: repoId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SlaInput"
+      responses:
+        "201":
+          description: "SLA recorded"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsageStatus"
+        "400":
+          description: "Invalid SLA"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: "Missing or invalid admin token"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: "Repository not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: "Admin actions are disabled because ADMIN_TOKEN is not configured"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/repositories/{repoId}/usage/slas/{slaId}:
+    delete:
+      summary: "Remove an SLA"
+      description: "Admin only. Requires `Authorization: Bearer <ADMIN_TOKEN>`. Disabled with 503 when the backend has no ADMIN_TOKEN configured."
+      security:
+        - adminToken: []
+      parameters:
+        - name: repoId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: slaId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "SLA removed"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsageStatus"
+        "401":
+          description: "Missing or invalid admin token"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: "SLA not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: "Admin actions are disabled because ADMIN_TOKEN is not configured"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /api/webhook:
     post:
       summary: "Register a repository for scheduled rescans or trigger a rescan"
@@ -419,6 +533,79 @@ components:
         - scanRef
         - lastCheckedAt
         - nextCheckAt
+    SlaInput:
+      type: object
+      properties:
+        party:
+          type: string
+          description: "Who agreed the SLA, for example VNG"
+        maintainer:
+          type: string
+        startsOn:
+          type: string
+          format: date
+        until:
+          type: string
+          format: date
+          description: "Last day the SLA applies"
+        link:
+          type:
+            - string
+            - null
+          format: uri
+      required:
+        - party
+        - maintainer
+        - startsOn
+        - until
+    Sla:
+      type: object
+      properties:
+        id:
+          type: string
+        party:
+          type: string
+        maintainer:
+          type: string
+        startsOn:
+          type: string
+          format: date
+        until:
+          type: string
+          format: date
+        link:
+          type:
+            - string
+            - null
+      required:
+        - id
+        - party
+        - maintainer
+        - startsOn
+        - until
+        - link
+    UsageStatus:
+      type: object
+      properties:
+        declaredUsers:
+          type:
+            - array
+            - null
+          items:
+            type: string
+          description: "Organisations under usedBy in the latest analysis, or null when it did not record them"
+        declaredUserCount:
+          type:
+            - integer
+            - null
+        slas:
+          type: array
+          items:
+            $ref: "#/components/schemas/Sla"
+      required:
+        - declaredUsers
+        - declaredUserCount
+        - slas
     ErrorResponse:
       type: object
       properties:
@@ -770,6 +957,11 @@ components:
             - string
             - null
           description: "The commit SHA that was scanned"
+        declaredUsers:
+          type: array
+          items:
+            type: string
+          description: "The organisations under usedBy in publiccode.yml. Leave out when the scan did not read them"
         score:
           type: integer
         rating:
@@ -825,6 +1017,15 @@ components:
             - string
             - null
           description: "The commit SHA that was scanned"
+        declaredUsers:
+          type: array
+          items:
+            type: string
+        declaredUserCount:
+          type:
+            - integer
+            - null
+          description: "Organisations under usedBy at this analysis, or null when it did not record them"
         score:
           type: integer
         rating:

@@ -18,6 +18,8 @@ model RepoAnalysis {
   scannedRef     String?
   scannedRefKind String?
   scannedCommit  String?
+  declaredUsers      String[] @default([])
+  declaredUserCount  Int?
   score     Int
   rating    Float?
   categoryRatings Json?
@@ -68,10 +70,25 @@ model Repo {
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
   analyses  RepoAnalysis[]
+  slas      RepoSla[]
 
   @@index([owner])
   @@index([name])
   @@index([nextCheckAt])
+}
+
+model RepoSla {
+  id         String   @id @default(uuid())
+  repoId     String
+  repository Repo     @relation(fields: [repoId], references: [id], onDelete: Cascade)
+  party      String
+  maintainer String
+  startsOn   DateTime @db.Date
+  until      DateTime @db.Date
+  link       String?
+  createdAt  DateTime @default(now())
+
+  @@index([repoId])
 }
 
 model ScoringConfig {

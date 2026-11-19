@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { prisma } from "@/lib/db";
 import { computeNextCheckAt } from "@/lib/follow";
+import { declaredOrganisations } from "@/lib/usage";
 
 const MIN_RATING = 0.5;
 const MAX_RATING = 5.5;
@@ -198,6 +199,11 @@ export function registerRepoAnalysesRoute(fastify: FastifyInstance) {
           });
         }
 
+        const declaredUsers = declaredOrganisations(body?.declaredUsers);
+        const usageCounts = declaredUsers
+          ? { declaredUsers, declaredUserCount: declaredUsers.length }
+          : {};
+
         const checkedAtDate = new Date(checkedAt);
         const analysis = await prisma.repoAnalysis.create({
           data: {
@@ -208,6 +214,7 @@ export function registerRepoAnalysesRoute(fastify: FastifyInstance) {
             scannedRef,
             scannedRefKind,
             scannedCommit,
+            ...usageCounts,
             score,
             rating,
             ...(categoryRatings ? { categoryRatings } : {}),
