@@ -16,5 +16,7 @@ src/generated/
 
 # Misc
 .DS_Store
+__pycache__/
+*.pyc
 *.log
 *.tsbuildinfo
