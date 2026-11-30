@@ -21,6 +21,8 @@ export default [
       "node_modules/**",
       "coverage/**",
       "badges/**",
+      "build/**",
+      "dist/**",
     ],
   },
   {

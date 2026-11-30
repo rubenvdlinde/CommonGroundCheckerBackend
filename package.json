@@ -11,7 +11,7 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc --noEmit",
     "start": "tsx src/server.ts",
-    "lint": "eslint . --ignore-pattern src/generated/** --ignore-pattern coverage/** --ignore-pattern badges/**",
+    "lint": "eslint .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "coverage:badge": "node scripts/update-coverage-badge.mjs",
