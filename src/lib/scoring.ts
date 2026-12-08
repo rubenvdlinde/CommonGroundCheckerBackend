@@ -62,12 +62,17 @@ export const DEFAULT_COMPLEXITY_MAX_CCN_THRESHOLD = 30;
 export const DEFAULT_SPECTRAL_RULESET_SOURCE =
   "https://static.developer.overheid.nl/adr/ruleset.yaml";
 
+/**
+ * Sovereignty (CSF) counts for 10%, a proposal that can be adjusted; the other
+ * categories keep their proportions in the remaining 90%, in whole percents.
+ */
 export const DEFAULT_CATEGORY_WEIGHTS: Record<string, number> = {
-  Governance: 0.2,
-  Architecture: 0.2,
-  Security: 0.25,
-  "Deployment & Operations": 0.2,
-  "Software Quality": 0.15,
+  Governance: 0.18,
+  Architecture: 0.18,
+  Security: 0.23,
+  "Deployment & Operations": 0.18,
+  "Software Quality": 0.13,
+  "Sovereignty (CSF)": 0.1,
 };
 
 export const DEFAULT_CRITERION_CONFIG_BY_CHECK_ID: Record<string, CriterionConfig> = {

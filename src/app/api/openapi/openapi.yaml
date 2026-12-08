@@ -1020,6 +1020,11 @@ components:
               items:
                 type: string
               description: "Evidence of the Supported standards result (declared in publiccode.yml, found in OpenAPI files); null when the analysis has no such result. Only in the repository list."
+            sovereignty:
+              type:
+                - object
+                - null
+              description: "The Sovereignty (CSF) SEALs of the analysis: seal (the lowest objective, 0 to 4, or null), objectives by id (SOV-1 to SOV-8) with seal, marker (measured, declared or unknown) and answer counts, and the measured, declared and unknown totals; null when the analysis has no sovereignty criteria. Only in the repository list."
             issueCounts:
               $ref: "#/components/schemas/IssueCounts"
       required:

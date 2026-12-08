@@ -6,6 +6,7 @@ import { toFollowFields } from "@/lib/follow";
 import { openDropCounts } from "@/lib/drops";
 import { buildUsageStatus } from "@/lib/usage";
 import { standardsEvidenceOf } from "@/lib/standards";
+import { sovereigntySummaryOf } from "@/lib/sovereignty";
 
 function normalizeStringArray(value: unknown): string[] {
   return Array.isArray(value)
@@ -188,6 +189,7 @@ export function registerRepositoriesRoutes(fastify: FastifyInstance) {
             ? {
                 ...toLatestAnalysis(repository.analyses[0]),
                 standardsEvidence: standardsEvidenceOf(repository.analyses[0].results),
+                sovereignty: sovereigntySummaryOf(repository.analyses[0].results),
               }
             : null,
         })),

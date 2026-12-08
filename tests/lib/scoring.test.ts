@@ -14,11 +14,12 @@ import { DEFAULT_CATEGORY_WEIGHTS, DEFAULT_CRITERION_CONFIG_BY_CHECK_ID, getActi
 // Mirrors CATEGORY_WEIGHTS in the frontend, src/lib/criteria.ts of
 // https://github.com/Hugo-ter-Doest/CommonGroundChecker
 const FRONTEND_CATEGORY_WEIGHTS = {
-  Governance: 0.2,
-  Architecture: 0.2,
-  Security: 0.25,
-  "Deployment & Operations": 0.2,
-  "Software Quality": 0.15,
+  Governance: 0.18,
+  Architecture: 0.18,
+  Security: 0.23,
+  "Deployment & Operations": 0.18,
+  "Software Quality": 0.13,
+  "Sovereignty (CSF)": 0.1,
 };
 
 const findFirst = (prisma as unknown as {
