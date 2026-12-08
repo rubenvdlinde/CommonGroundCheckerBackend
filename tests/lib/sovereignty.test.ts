@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { OBJECTIVE_IDS, sovereigntySummaryOf } from "@/lib/sovereignty";
 
-function objective(id: string, seal: number, provenances: string[]) {
+function objective(id: string, seal: number | null, provenances: string[]) {
   return {
     id: id.toLowerCase(),
     sovereignty: { objectiveId: id, seal, questions: provenances.map((provenance) => ({ provenance })) },
@@ -22,6 +22,16 @@ describe("sovereigntySummaryOf", () => {
     expect(summary?.objectives["SOV-2"].marker).toBe("measured");
     expect(summary?.objectives["SOV-3"].marker).toBe("unknown");
     expect([summary?.measured, summary?.declared, summary?.unknown]).toEqual([2, 1, 7]);
+  });
+
+  it("leaves an objective declared not applicable out of the overall SEAL", () => {
+    const results = OBJECTIVE_IDS.map((id) => ({
+      id: id.toLowerCase(),
+      sovereignty: { objectiveId: id, seal: id === "SOV-8" ? null : 2, questions: [{ provenance: "declared" }] },
+    }));
+    const summary = sovereigntySummaryOf(results);
+    expect(summary?.seal).toBe(2);
+    expect(summary?.objectives["SOV-8"].seal).toBeNull();
   });
 
   it("has no overall SEAL when an objective is missing, and is null without sovereignty results", () => {

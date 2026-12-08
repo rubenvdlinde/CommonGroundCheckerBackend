@@ -7,7 +7,8 @@
 export type CellMarker = "declared" | "measured" | "unknown";
 
 export interface ObjectiveSummary {
-  seal: number;
+  /** Null when every question of the objective was declared not applicable */
+  seal: number | null;
   marker: CellMarker;
   measured: number;
   declared: number;
@@ -40,13 +41,13 @@ export function sovereigntySummaryOf(results: unknown): SovereigntySummary | nul
   for (const item of results) {
     if (!isObject(item) || !isObject(item.sovereignty)) continue;
     const objective = item.sovereignty;
-    if (typeof objective.objectiveId !== "string" || !isSeal(objective.seal)) continue;
+    if (typeof objective.objectiveId !== "string" || !(isSeal(objective.seal) || objective.seal === null)) continue;
     const questions = Array.isArray(objective.questions) ? objective.questions.filter(isObject) : [];
     const count = (...kinds: string[]) => questions.filter((question) => kinds.includes(String(question.provenance))).length;
     const measured = count("measured", "partial");
     const declared = count("declared");
     objectives[objective.objectiveId] = {
-      seal: objective.seal,
+      seal: isSeal(objective.seal) ? objective.seal : null,
       marker: declared > 0 ? "declared" : measured > 0 ? "measured" : "unknown",
       measured,
       declared,
@@ -55,8 +56,9 @@ export function sovereigntySummaryOf(results: unknown): SovereigntySummary | nul
   }
   const found = Object.values(objectives);
   if (found.length === 0) return null;
+  const applicable = found.flatMap((objective) => (objective.seal === null ? [] : [objective.seal]));
   return {
-    seal: OBJECTIVE_IDS.every((id) => objectives[id]) ? Math.min(...found.map((objective) => objective.seal)) : null,
+    seal: OBJECTIVE_IDS.every((id) => objectives[id]) && applicable.length > 0 ? Math.min(...applicable) : null,
     objectives,
     measured: found.reduce((sum, objective) => sum + objective.measured, 0),
     declared: found.reduce((sum, objective) => sum + objective.declared, 0),
