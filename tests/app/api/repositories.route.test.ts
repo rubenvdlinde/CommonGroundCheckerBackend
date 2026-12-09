@@ -1116,6 +1116,7 @@ describe("API route tests", () => {
         standardsEvidence: null,
         sovereignty: null,
         sfpc: null,
+        developerOverheid: null,
         issueCounts: { errors: 0, warnings: 3 },
       });
       const findManyArgs = mockedPrisma.repo.findMany.mock.calls[0][0] as {

@@ -8,6 +8,7 @@ import { buildUsageStatus } from "@/lib/usage";
 import { standardsEvidenceOf } from "@/lib/standards";
 import { sovereigntySummaryOf } from "@/lib/sovereignty";
 import { sfpcSummaryOf } from "@/lib/sfpc";
+import { developerOverheidSummaryOf } from "@/lib/developerOverheid";
 
 function normalizeStringArray(value: unknown): string[] {
   return Array.isArray(value)
@@ -192,6 +193,7 @@ export function registerRepositoriesRoutes(fastify: FastifyInstance) {
                 standardsEvidence: standardsEvidenceOf(repository.analyses[0].results),
                 sovereignty: sovereigntySummaryOf(repository.analyses[0].results),
                 sfpc: sfpcSummaryOf(repository.analyses[0].results),
+                developerOverheid: developerOverheidSummaryOf(repository.analyses[0].results),
               }
             : null,
         })),

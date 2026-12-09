@@ -63,17 +63,20 @@ export const DEFAULT_SPECTRAL_RULESET_SOURCE =
   "https://static.developer.overheid.nl/adr/ruleset.yaml";
 
 /**
- * Performance counts for 10%, a proposal that can be adjusted; the other
- * categories keep their proportions in the remaining 90%.
+ * Performance counts for 10%, a proposal that can be adjusted.
+ * developer.overheid.nl counts for 5.4%, taken from Governance, whose
+ * community documents and the presence of the licence file and publiccode.yml
+ * moved to it; the other categories keep their weights.
  */
 export const DEFAULT_CATEGORY_WEIGHTS: Record<string, number> = {
-  Governance: 0.144,
+  Governance: 0.09,
   Architecture: 0.144,
   Security: 0.18,
   "Deployment & Operations": 0.144,
   "Software Quality": 0.108,
   "Sovereignty (CSF)": 0.09,
   "Standard for Public Code": 0.09,
+  "developer.overheid.nl": 0.054,
   Performance: 0.1,
 };
 
